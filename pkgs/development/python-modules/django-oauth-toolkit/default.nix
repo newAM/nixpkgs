@@ -38,6 +38,13 @@ buildPythonPackage (finalAttrs: {
   patches = [
     # https://github.com/django-oauth/django-oauth-toolkit/pull/1951
     ./oauthlib-4.0.1-compat.patch
+    # APIView is only used for type annotations in throttling.py, but the
+    # eager import is re-exported by contrib/rest_framework/__init__.py.
+    # That makes importing the package (e.g. from
+    # DEFAULT_AUTHENTICATION_CLASSES) fail with a circular import when
+    # rest_framework.views is still being initialized via
+    # rest_framework.schemas. Defer the import to type-checking time.
+    ./rest-framework-circular-import.patch
   ];
 
   build-system = [ setuptools ];

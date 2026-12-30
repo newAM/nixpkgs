@@ -78,6 +78,10 @@ python3Packages.buildPythonApplication rec {
   pyproject = true;
   inherit version src;
 
+  # InvenTree has no PyPI/pyproject package metadata (its wheel is
+  # built as unknown-0.0.0), so pythonMetadataCheckHook cannot pass
+  dontCheckPythonMetadata = true;
+
   patches = [
     # Compatibility with django-allauth >= 65.21
     # https://github.com/inventree/InvenTree/pull/13236
@@ -90,6 +94,18 @@ python3Packages.buildPythonApplication rec {
       ];
       hash = "sha256-Qfxp1vfA9xBD4Cb6/Viroi+zwBOoxQh9xr+mtylOwOk=";
     })
+    # django-allauth 65.22.1 moved SessionToken from
+    # components.parameters to components.securitySchemes, so the
+    # unconditional pop() in the schema command raises KeyError
+    ./allauth-65.22-schema.patch
+    # django-oauth-toolkit (fast-forwarded past 3.4.1) adds a
+    # StoredAuthorizationRequest model, which must be assigned to a
+    # ruleset or users.tests.RuleSetModelTest.test_model_names fails
+    ./django-oauth-toolkit-stored-authorization-request.patch
+    # django-structlog 11 only honours incoming X-Request-ID /
+    # X-Correlation-ID headers when DJANGO_STRUCTLOG_TRUST_UPSTREAM_*
+    # is enabled (default False); audit correlation IDs depend on it
+    ./django-structlog-11-trust-upstream.patch
   ];
 
   # django-fsm-2 4.3.0 dropped the `transition` argument from `State.get_state()`

@@ -1,0 +1,16 @@
+diff --git a/oauth2_provider/contrib/rest_framework/throttling.py b/oauth2_provider/contrib/rest_framework/throttling.py
+--- a/oauth2_provider/contrib/rest_framework/throttling.py
++++ b/oauth2_provider/contrib/rest_framework/throttling.py
+@@ -1,5 +1,11 @@
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
+ from rest_framework.request import Request
+ from rest_framework.throttling import SimpleRateThrottle
+-from rest_framework.views import APIView
++
++if TYPE_CHECKING:
++    from rest_framework.views import APIView
+ 
+ from ...core.throttling import USER_IDENT_PREFIX, get_client_ident, get_user_or_client_ident

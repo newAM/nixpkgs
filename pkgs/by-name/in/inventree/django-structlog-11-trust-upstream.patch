@@ -1,0 +1,18 @@
+diff --git a/src/backend/InvenTree/InvenTree/settings.py b/src/backend/InvenTree/InvenTree/settings.py
+--- a/src/backend/InvenTree/InvenTree/settings.py
++++ b/src/backend/InvenTree/InvenTree/settings.py
+@@ -432,7 +432,14 @@ MIDDLEWARE = ensure_removed(
+ AUDITLOG_STORE_JSON_CHANGES = True  # Store values as JSON types, rather than strings
+ AUDITLOG_DISABLE_ON_RAW_SAVE = True  # Do not log fixture loading / raw saves
+ AUDITLOG_CID_HEADER = None  # Correlation ID is provided by AUDITLOG_CID_GETTER (below)
+ AUDITLOG_CID_GETTER = 'audit.context.get_cid'  # Matches the structlog request ID
++
++# django-structlog >= 11 only honours incoming X-Request-ID /
++# X-Correlation-ID headers when these are enabled (they default to
++# False for security reasons). InvenTree's audit correlation IDs are
++# expected to match those headers, as they did under django-structlog 10.
++DJANGO_STRUCTLOG_TRUST_UPSTREAM_REQUEST_ID = True
++DJANGO_STRUCTLOG_TRUST_UPSTREAM_CORRELATION_ID = True
+ 
+ # The upstream auditlog migrations only define the (swapped out) LogEntry model,
+ # and do not mark it as swappable - so would create an unused 'auditlog_logentry' table.
